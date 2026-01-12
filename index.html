@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HSSEQ Interactive Bulletin – Booby Hatch (Per‑Vessel, Webhook Submission)</title>
+<style>
+:root{--bg:#0b1220;--panel:#0f172a;--text:#e5e7eb;--muted:#94a3b8;--accent:#22d3ee;--warn:#f59e0b;--danger:#ef4444;--good:#22c55e;--border:#1f2937}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
+h1{margin:0;font-size:1.8rem}
+.chip{border:1px solid var(--border);border-radius:999px;padding:6px 10px;color:var(--muted)}
+.progress{height:10px;background:#1f2937;border-radius:999px;overflow:hidden}
+.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#06b6d4);width:0%}
+.grid{display:grid;gap:14px}
+@media(min-width:900px){.grid{grid-template-columns:2fr 1fr}}
+.card{background:rgba(15,23,42,.7);border:1px solid var(--border);border-radius:14px;padding:14px}
+.card h2{margin:0 0 8px}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#0b1220;border:1px solid #334155;color:var(--muted);margin:2px}
+.details{background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:10px;margin:8px 0}
+.summary{cursor:pointer;font-weight:700}
+.check label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #1f2937;border-radius:10px;margin:6px 0}
+.check input[type=checkbox]{width:18px;height:18px}
+textarea{width:100%;min-height:120px;background:#0b1220;color:var(--text);border:1px solid #334155;border-radius:10px;padding:10px}
+.badge{display:inline-block;padding:2px 6px;border-radius:6px;border:1px solid #334155;color:var(--muted)}
+.alert{border-left:4px solid var(--danger);padding-left:10px}
+.good{color:var(--good)}
+.small{font-size:.9rem;color:var(--muted)}
+footer{margin-top:20px;color:var(--muted)}
+.kbd{background:#0b1220;border:1px solid #334155;padding:2px 6px;border-radius:6px}
+.note{font-size:.9rem;color:var(--muted);margin-top:8px}
+.msg{margin-top:8px;padding:8px;border:1px solid #334155;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>HSSEQ Interactive Bulletin – Finger Injury During Booby Hatch Maintenance</h1>
+    <span class="chip">Per‑vessel tracking • Webhook submission • Works offline</span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <label class="small">Vessel</label>
+      <input id="vesselName" type="text" placeholder="e.g., MV Example" />
+      <label class="small">IMO</label>
+      <input id="imo" type="text" placeholder="e.g., 9123456" />
+      <button class="btn" id="loadVessel">Load / Create</button>
+      <select id="savedVessels"><option value="">(Saved vessels)</option></select>
+      <button class="btn secondary" id="deleteVessel">Delete vessel data</button>
+    </div>
+    <div class="progress" aria-label="overall progress" style="flex:1 1 240px">
+      <span id="progressBar"></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <section class="card" aria-labelledby="incident-head">
+      <h2 id="incident-head">Incident Snapshot</h2>
+      <p><span class="pill">Vessel: Bulk Carrier</span> <span class="pill">Indian Ocean (Southern)</span> <span class="pill">Rank: Deck Cadet</span> <span class="pill">Area: No.4 hold – fwd booby hatch</span></p>
+      <p><span class="pill">Task: Derusting hatch cover</span> <span class="pill">Weather: Good</span> <span class="pill">Experience: 2 months onboard</span></p>
+      <div class="details">
+        <div class="summary">Incident (short):</div>
+        <p class="alert">While opening the booby hatch, the cover <strong>slammed shut</strong> and <strong>crushed</strong> the cadet’s right‑hand ring finger. Immediate first aid given; onboard treatment per RMA.</p>
+      </div>
+
+      <h3 style="margin-top:10px">What Went Wrong? (tick to acknowledge)</h3>
+      <div class="check" id="wwr">
+        <label><input type="checkbox" data-key="wwr_pinch"> Pinch point – hand near moving cover</label>
+        <label><input type="checkbox" data-key="wwr_ppe"> Improper PPE – high‑impact gloves not worn</label>
+        <label><input type="checkbox" data-key="wwr_awareness"> Lack of situational awareness</label>
+        <label><input type="checkbox" data-key="wwr_tbt"> No toolbox talk</label>
+        <label><input type="checkbox" data-key="wwr_jha"> No JHA for overhaul activity</label>
+        <label><input type="checkbox" data-key="wwr_stop"> No STOP WORK applied</label>
+        <label><input type="checkbox" data-key="wwr_sup"> Inadequate supervision – cadet assigned independently</label>
+      </div>
+
+      <h3 style="margin-top:10px">Actions to Prevent Recurrence</h3>
+      <div class="check" id="actions">
+        <label><input type="checkbox" data-key="act_haz"> Identify pinch/crush points before work</label>
+        <label><input type="checkbox" data-key="act_ppe"> Wear high‑impact resistance gloves</label>
+        <label><input type="checkbox" data-key="act_sup"> Cadets only under supervision</label>
+        <label><input type="checkbox" data-key="act_tbt"> Conduct pre‑job & on‑site toolbox talks</label>
+        <label><input type="checkbox" data-key="act_stop"> Empower STOP WORK for unsafe acts/conditions</label>
+        <label><input type="checkbox" data-key="act_saw"> Keep hands clear of moving parts</label>
+      </div>
+
+      <div class="details">
+        <div class="summary">Session Notes</div>
+        <textarea id="notes" placeholder="Type decisions, responsibilities, follow‑ups…"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" id="downloadNotes">Download notes (.txt)</button>
+          <button class="btn secondary" id="resetChecklist">Reset ticks</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <aside class="card" aria-labelledby="engage-head">
+      <h2 id="engage-head">Submit & Analyze</h2>
+
+      <div class="details">
+        <div class="summary">Quick Quiz</div>
+        <div class="q" data-answer="b">
+          <p>Which PPE best mitigates pinch‑point injuries?</p>
+          <label><input type="radio" name="q1" value="a"> Cotton liners</label><br>
+          <label><input type="radio" name="q1" value="b"> High‑impact resistance gloves</label><br>
+          <label><input type="radio" name="q1" value="c"> Nitrile disposable gloves</label>
+          <div class="badge" aria-live="polite"></div>
+        </div>
+        <div class="q" data-answer="c">
+          <p>Who can stop the job when unsafe conditions are observed?</p>
+          <label><input type="radio" name="q2" value="a"> Only the Master</label><br>
+          <label><input type="radio" name="q2" value="b"> Safety Officer</label><br>
+          <label><input type="radio" name="q2" value="c"> Anyone with STOP WORK authority</label>
+          <div class="badge" aria-live="polite"></div>
+        </div>
+        <div class="q" data-answer="a">
+          <p>Before working near a hatch, what comes first?</p>
+          <label><input type="radio" name="q3" value="a"> Identify pinch/crush points</label><br>
+          <label><input type="radio" name="q3" value="b"> Start derusting immediately</label><br>
+          <label><input type="radio" name="q3" value="c"> Wait for better weather</label>
+          <div class="badge" aria-live="polite"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" id="submitQuiz">Submit</button>
+          <button class="btn secondary" id="resetQuiz">Reset</button>
+        </div>
+        <p id="quizScore" class="badge"></p>
+      </div>
+
+      <div class="details">
+        <div class="summary">Webhook (Power Automate)</div>
+        <p class="small">Paste your Flow URL (trigger: <em>When an HTTP request is received</em>):</p>
+        <input id="webhookUrl" type="text" placeholder="https://prod-xx.westus.logic.azure.com:443/workflows/..." style="width:100%" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" id="sendWebhook">Submit to HSSEQ (Power Automate)</button>
+          <button class="btn secondary" id="exportCSV">Export CSV</button>
+          <button class="btn secondary" id="exportJSON">Export JSON</button>
+        </div>
+        <div id="status" class="msg small"></div>
+        <p class="note">If your Flow enforces authentication or blocks CORS, the browser may not be able to POST directly; host the page and Flow within the same tenant and allow CORS on the Flow response if needed.</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <p>Generated: 2026-01-03 05:16 • Per‑vessel data saved locally • Use <span class="kbd">Tab</span> to navigate, <span class="kbd">Enter</span>/<span class="kbd">Space</span> to activate.</p>
+  </footer>
+</div>
+
+<script>
+// ===== Per-vessel LocalStorage
+const LS_PREFIX = 'hsseq-boobyhatch-vessel:';
+function vesselKey(){
+  const name = document.getElementById('vesselName').value.trim();
+  const imo = document.getElementById('imo').value.trim();
+  return name && imo ? `${LS_PREFIX}${name}|${imo}` : null;
+}
+function listVessels(){
+  const dd = document.getElementById('savedVessels');
+  dd.innerHTML = '<option value="">(Saved vessels)</option>';
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k.startsWith(LS_PREFIX)){
+      const id=k.substring(LS_PREFIX.length);
+      const opt=document.createElement('option'); opt.value=k; opt.textContent=id; dd.appendChild(opt);
+    }
+  }
+}
+function loadVesselByKey(key){
+  const raw = localStorage.getItem(key); const state = raw? JSON.parse(raw):{};
+  document.querySelectorAll('[data-key]').forEach(el=>{ const v=state[el.dataset.key]; if(v!==undefined){ if(el.type==='checkbox') el.checked=!!v; else el.value=v; }});
+  document.getElementById('notes').value = state['notes']||'';
+  document.querySelectorAll('.q .badge').forEach(b=>b.textContent='');
+  document.getElementById('quizScore').textContent='';
+  updateProgress();
+}
+function saveVessel(){
+  const key = vesselKey(); if(!key){ return; }
+  const state = collectState(); localStorage.setItem(key, JSON.stringify(state)); listVessels();
+}
+function collectState(){
+  const state={};
+  document.querySelectorAll('[data-key]').forEach(el=>{ state[el.dataset.key] = (el.type==='checkbox')? el.checked : el.value; });
+  state['notes']=document.getElementById('notes').value||'';
+  state['vesselName']=document.getElementById('vesselName').value||'';
+  state['imo']=document.getElementById('imo').value||'';
+  state['quizScore']=document.getElementById('quizScore').textContent||'';
+  state['progress']=document.getElementById('progressBar').style.width||'';
+  state['timestamp']=new Date().toISOString();
+  return state;
+}
+function deleteVessel(){
+  const dd=document.getElementById('savedVessels'); const key=dd.value || vesselKey();
+  if(!key){ alert('Select a saved vessel or enter Vessel/IMO'); return; }
+  if(confirm('Delete saved data for this vessel?')){ localStorage.removeItem(key); listVessels(); }
+}
+
+// ===== Progress
+function updateProgress(){
+  const cbs=[...document.querySelectorAll('input[type=checkbox][data-key]')];
+  const done=cbs.filter(x=>x.checked).length;
+  const pct=cbs.length?Math.round(100*done/cbs.length):0;
+  document.getElementById('progressBar').style.width=pct+'%';
+}
+
+// ===== Bind basic
+function bind(){
+  document.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>{
+    cb.addEventListener('change',()=>{ saveVessel(); updateProgress(); });
+  });
+  document.querySelectorAll('input[type=text]').forEach(t=>{
+    t.addEventListener('input',()=> saveVessel());
+  });
+  document.getElementById('notes').addEventListener('input',()=> saveVessel());
+  document.getElementById('resetChecklist').addEventListener('click',()=>{
+    document.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>cb.checked=false);
+    document.getElementById('notes').value='';
+    saveVessel(); updateProgress();
+  });
+  document.getElementById('loadVessel').addEventListener('click',()=>{
+    const key=vesselKey(); if(!key){ alert('Enter Vessel and IMO'); return; }
+    if(!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({vesselName:document.getElementById('vesselName').value, imo:document.getElementById('imo').value}));
+    loadVesselByKey(key); listVessels();
+  });
+  document.getElementById('savedVessels').addEventListener('change',(e)=>{ if(e.target.value) loadVesselByKey(e.target.value); });
+  document.getElementById('deleteVessel').addEventListener('click', deleteVessel);
+}
+
+// ===== Quiz
+function submitQuiz(){
+  let correct=0,total=0;
+  document.querySelectorAll('.q').forEach(q=>{
+    total++;
+    const ans=q.dataset.answer;
+    const sel=q.querySelector('input[type=radio]:checked')?.value;
+    const fb=q.querySelector('.badge');
+    if(sel){ if(sel===ans){correct++; fb.textContent='Correct'; fb.style.color='var(--good)';}
+      else{fb.textContent='Review'; fb.style.color='var(--danger)';}}
+    else{fb.textContent='Select an option'; fb.style.color='var(--warn)';}
+  });
+  document.getElementById('quizScore').textContent=`Score: ${correct}/${total}`;
+  saveVessel();
+}
+function resetQuiz(){
+  document.querySelectorAll('.q input[type=radio]').forEach(i=>i.checked=false);
+  document.querySelectorAll('.q .badge').forEach(b=>b.textContent='');
+  document.getElementById('quizScore').textContent='';
+  saveVessel();
+}
+
+// ===== Export helpers
+function toCSV(obj){
+  const headers=Object.keys(obj);
+  const values=headers.map(k=>String(obj[k]).replace(/\"/g,'\"\"'));
+  return '\"'+headers.join('\",\"')+'\"\n\"'+values.join('\",\"')+'\"\n';
+}
+function download(name, text){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+function exportCSV(){ const state=collectState(); download(`HSSEQ-${state.vesselName||'Vessel'}-${state.imo||''}.csv`, toCSV(state)); }
+function exportJSON(){ const state=collectState(); download(`HSSEQ-${state.vesselName||'Vessel'}-${state.imo||''}.json`, JSON.stringify(state,null,2)); }
+
+// ===== Webhook submit
+async function sendWebhook(){
+  const url=document.getElementById('webhookUrl').value.trim();
+  const status=document.getElementById('status');
+  if(!url){ status.textContent='Paste your Power Automate webhook URL.'; status.style.color='var(--warn)'; return; }
+  const payload=collectState();
+  try{
+    status.textContent='Submitting…'; status.style.color='var(--muted)';
+    const res = await fetch(url, {
+      method:'POST',
+      mode:'cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){ throw new Error('HTTP '+res.status); }
+    status.textContent='Submitted successfully.'; status.style.color='var(--good)';
+  }catch(err){
+    status.textContent='Submit failed: '+err.message+' (Check CORS/tenant access)'; status.style.color='var(--danger)';
+  }
+}
+
+// ===== Notes download
+function downloadNotes(){
+  const s=collectState(); download(`BoobyHatch-Session-Notes-${s.vesselName||'Vessel'}-${s.imo||''}.txt`, `Session Notes\n\n${s.notes||'No notes.'}\n\nVessel: ${s.vesselName||''}\nIMO: ${s.imo||''}\nProgress: ${s.progress}\nQuiz: ${s.quizScore}`);
+}
+
+// ===== Init
+document.getElementById('submitQuiz').addEventListener('click', submitQuiz);
+document.getElementById('resetQuiz').addEventListener('click', resetQuiz);
+document.getElementById('exportCSV').addEventListener('click', exportCSV);
+document.getElementById('exportJSON').addEventListener('click', exportJSON);
+document.getElementById('downloadNotes').addEventListener('click', downloadNotes);
+document.getElementById('sendWebhook').addEventListener('click', sendWebhook);
+
+bind(); listVessels();
+updateProgress();
+</script>
+</body>
+</html>
